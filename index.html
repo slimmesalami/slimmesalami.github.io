@@ -36,7 +36,9 @@ input{width:100%;font:inherit;color:var(--tx);background:#0b0b0b;border:1px soli
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .save{background:var(--tx);color:#000;font-weight:800;border-radius:10px;padding:11px 20px}
 .del{color:var(--dn);margin-left:16px}
-a.ai{display:block;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:600;color:var(--tx);text-decoration:none}
+.ai{display:block;width:100%;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:600}
+#sum{white-space:pre-wrap;font-size:14px;margin-bottom:16px}
+#chart{height:480px;background:#000}#chart .tradingview-widget-container__widget{height:100%}
 footer{color:var(--mu);font-size:12px;padding-top:18px}
 </style>
 </head>
@@ -63,8 +65,8 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
     <div id="chart" style="margin-top:12px"></div>
   </section>
   <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
-  <section><h2>Recent nieuws</h2><a id="ai" class="ai" target="_blank" rel="noopener">Laat Claude dit nieuws samenvatten</a><div id="news"></div></section>
-  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView.</footer>
+  <section><h2>Recent nieuws</h2><button id="ai" class="ai">Vat het nieuws samen met AI</button><div id="sum"></div><div id="news"></div></section>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 3.</footer>
 </div>
 
 <div id="set" hidden>
@@ -72,6 +74,7 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
     <h2>Instellingen</h2>
     <label><span>Cash (€)</span><input id="cash" type="number" min="0" step="any"></label>
     <div id="hold"></div>
+    <label><span>Gemini API-sleutel (gratis) voor de AI-samenvatting. Maak er een op aistudio.google.com/apikey. De sleutel blijft alleen in jouw browser.</span><input id="gkey" type="password" autocomplete="off"></label>
     <button class="save" id="save">Opslaan</button><button class="del" id="reset">Alles wissen</button>
     <div id="msg" class="mu" style="margin-top:12px"></div>
   </section>
@@ -142,30 +145,46 @@ function tv(el,name,cfg){
 }
 function widgets(){
   const a=get(cur);
-  const p=`Zoek het nieuws van de laatste 24 uur over ${a.n} (${a.id}) en vat samen wat ik meteen moet weten: maximaal 5 korte punten die de koers kunnen beïnvloeden, en eindig met één zin of het sentiment eerder positief, negatief of neutraal is. Geen persoonlijk financieel advies.`;
-  $('ai').href='https://claude.ai/new?q='+encodeURIComponent(p);
-  tv('chart','mini-symbol-overview',{symbol:a.tc,width:'100%',height:400,locale:'nl_NL',dateRange:'1M',colorTheme:'dark',isTransparent:true,autosize:false,largeChartUrl:'',chartOnly:false,noTimeScale:false});
-  tv('meter','technical-analysis',{interval:'1D',width:'100%',height:420,isTransparent:true,symbol:a.ts,showIntervalTabs:true,displayMode:'single',locale:'nl_NL',colorTheme:'dark'});
-  tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:true,displayMode:'regular',width:'100%',height:480,colorTheme:'dark',locale:'nl_NL'});
+  tv('chart','advanced-chart',{autosize:true,symbol:a.tc,interval:'60',timezone:'Europe/Brussels',theme:'dark',style:'2',locale:'nl_NL',backgroundColor:'#000000',gridColor:'rgba(255,255,255,0.06)',allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:false,hide_legend:false,hide_volume:true,save_image:false,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'});
+  tv('meter','technical-analysis',{interval:'1D',width:'100%',height:420,isTransparent:false,backgroundColor:'#000000',symbol:a.ts,showIntervalTabs:true,displayMode:'single',locale:'nl_NL',colorTheme:'dark'});
+  tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:false,backgroundColor:'#000000',displayMode:'regular',width:'100%',height:480,colorTheme:'dark',locale:'nl_NL'});
   setTimeout(()=>{$('hint').style.display=document.querySelector('#chart iframe')?'none':'block'},8000);
+  summarize(false);
+}
+async function summarize(force){
+  const a=get(cur),box=$('sum');
+  if(!st.key){box.innerHTML='Voor de AI-samenvatting heb je een gratis sleutel nodig. Maak die op aistudio.google.com/apikey en plak hem bij Instellingen.';return}
+  const ck='sum_'+a.id;let c=null;
+  try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+  if(!force&&c&&Date.now()-c.t<1800000){box.textContent=c.x;return}
+  box.textContent='AI zoekt en vat het nieuws samen…';
+  const prompt=`Zoek het nieuws van de laatste 24 uur over ${a.n} (${a.id}). Schrijf in het Nederlands maximaal 5 korte punten met wat ik meteen moet weten en wat de koers kan beïnvloeden. Sluit af met één regel: het sentiment is positief, negatief of neutraal. Gebruik geen sterretjes of opmaak. Geen persoonlijk financieel advies.`;
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}]})});
+    const d=await r.json();
+    if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
+    const x=d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+    box.textContent=x;
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),x}))}catch(e){}
+  }catch(e){box.textContent='Samenvatting mislukt: '+e.message}
 }
 
 function settings(){
-  $('cash').value=st.cash||'';
+  $('cash').value=st.cash||'';$('gkey').value=st.key||'';
   $('hold').innerHTML=A.map(a=>{const h=st.h[a.id]||{};
     return `<div class="grid"><label><span>${a.n}: aantal</span><input data-k="${a.id}a" type="number" min="0" step="any" value="${h.a||''}"></label><label><span>Aankoopprijs (${a.cur==='EUR'?'€':'$'})</span><input data-k="${a.id}b" type="number" min="0" step="any" value="${h.b||''}"></label></div>`}).join('');
 }
 $('save').onclick=()=>{
-  st.cash=+$('cash').value||0;
+  st.cash=+$('cash').value||0;st.key=$('gkey').value.trim();
   A.forEach(a=>{st.h[a.id]={a:+document.querySelector(`[data-k="${a.id}a"]`).value||0,b:+document.querySelector(`[data-k="${a.id}b"]`).value||0}});
-  save();render();$('msg').textContent='Opgeslagen.';
+  save();render();$('msg').textContent='Opgeslagen.';summarize(true);
 };
 $('reset').onclick=()=>{if(confirm('Alle ingevulde bedragen wissen?')){st={cash:0,h:{}};save();settings();render();$('msg').textContent='Alles gewist.'}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));
   $('dash').hidden=b.dataset.v!=='dash';$('set').hidden=b.dataset.v!=='set';$('msg').textContent='';
 });
-settings();render();widgets();refresh();setInterval(refresh,60000);
+$('ai').onclick=()=>summarize(true);settings();render();widgets();refresh();setInterval(refresh,60000);
 </script>
 </body>
 </html>
