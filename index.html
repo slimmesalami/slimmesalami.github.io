@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--line:#1d1d1d;--tx:#f2f2f2;--mu:#7d7d7d;--up:#2fd47a;--dn:#ff5a5f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Manrope,system-ui,sans-serif;padding:14px 16px 56px}
+main{max-width:680px;margin:0 auto}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+nav.top b{font-weight:800;font-size:17px}
+nav.top div{display:flex;gap:18px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tab{color:var(--mu);padding:4px 0;border-bottom:2px solid transparent}
+.tab.on{color:var(--tx);border-color:var(--tx)}
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+h2{font-size:14px;font-weight:600;color:var(--mu);margin:0 0 12px}
+.big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.mid{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mu{color:var(--mu)}.up{color:var(--up)}.dn{color:var(--dn)}
+#assets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+#assets button{text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#assets button.on{border-color:var(--tx)}
+#assets b{display:block}#assets span{display:block;font-size:13px}#assets small{font-size:12px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
+#pos{margin-top:6px;font-weight:600}
+#hint{display:none;margin:14px 0 0;padding:12px;border:1px solid var(--dn);border-radius:10px;color:var(--dn);font-size:14px}
+label{display:block;margin:0 0 14px}
+label span{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+input{width:100%;font:inherit;color:var(--tx);background:#0b0b0b;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.save{background:var(--tx);color:#000;font-weight:800;border-radius:10px;padding:11px 20px}
+.del{color:var(--dn);margin-left:16px}
+footer{color:var(--mu);font-size:12px;padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><b>Mijn Dashboard</b>
+  <div><button class="tab on" data-v="dash">Dashboard</button><button class="tab" data-v="set">Instellingen</button></div>
+</nav>
+
+<div id="dash">
+  <section>
+    <div class="mu">Totale waarde (fictief)</div>
+    <div class="big" id="tot">…</div>
+    <div id="pl" class="mu"></div>
+    <div id="assets"></div>
+    <div id="hint">Grafiek, meter en nieuws laden hier niet. In de Claude-app wordt externe data geblokkeerd. Open je eigen website-link in je browser.</div>
+  </section>
+  <section>
+    <div class="head">
+      <div><div class="mu" id="cn"></div><div class="mid" id="pr">…</div></div>
+      <b id="c24"></b>
+    </div>
+    <div id="pos" class="mu"></div>
+    <div id="chart" style="margin-top:12px"></div>
+  </section>
+  <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
+  <section><h2>Recent nieuws</h2><div id="news"></div></section>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView.</footer>
+</div>
+
+<div id="set" hidden>
+  <section>
+    <h2>Instellingen</h2>
+    <label><span>Cash (€)</span><input id="cash" type="number" min="0" step="any"></label>
+    <div id="hold"></div>
+    <button class="save" id="save">Opslaan</button><button class="del" id="reset">Alles wissen</button>
+    <div id="msg" class="mu" style="margin-top:12px"></div>
+  </section>
+</div>
+</main>
+
+<script>
+const A=[
+ {id:'BTC',n:'Bitcoin',cur:'EUR',bn:'BTCEUR',tc:'BINANCE:BTCEUR',ts:'BINANCE:BTCUSDT'},
+ {id:'SOL',n:'Solana',cur:'EUR',bn:'SOLEUR',tc:'BINANCE:SOLEUR',ts:'BINANCE:SOLUSDT'},
+ {id:'NVDA',n:'NVIDIA',cur:'USD',y:'NVDA',tc:'NASDAQ:NVDA',ts:'NASDAQ:NVDA'}
+];
+const BN='https://data-api.binance.vision/api/v3/';
+const $=id=>document.getElementById(id);
+const fmt=(n,c)=>n.toLocaleString('nl-BE',{style:'currency',currency:c,maximumFractionDigits:Math.abs(n)<10?4:2});
+const pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
+const cl=n=>n>=0?'up':'dn';
+let st={};try{st=JSON.parse(localStorage.getItem('cd2')||'{}')}catch(e){}
+st.cash=st.cash||0;st.h=st.h||{};
+const save=()=>{try{localStorage.setItem('cd2',JSON.stringify(st))}catch(e){}};
+let cur='BTC',q={},fx=null;
+const get=id=>A.find(a=>a.id===id);
+
+async function quote(a){
+  if(a.bn){const d=await(await fetch(BN+'ticker/24hr?symbol='+a.bn)).json();return{p:+d.lastPrice,c:+d.priceChangePercent}}
+  const d=await(await fetch('https://query1.finance.yahoo.com/v8/finance/chart/'+a.y+'?range=1d&interval=1d')).json();
+  const m=d.chart.result[0].meta;
+  return{p:m.regularMarketPrice,c:(m.regularMarketPrice/m.chartPreviousClose-1)*100};
+}
+async function refresh(){
+  await Promise.all([
+    ...A.map(async a=>{try{q[a.id]=await quote(a)}catch(e){}}),
+    (async()=>{try{fx=+(await(await fetch(BN+'ticker/price?symbol=EURUSDT')).json()).price}catch(e){}})()
+  ]);
+  render();
+}
+const toEur=(v,a)=>a.cur==='EUR'?v:(fx?v/fx:null);
+
+function render(){
+  $('assets').innerHTML=A.map(a=>{const x=q[a.id];
+    return `<button data-i="${a.id}" class="${a.id===cur?'on':''}"><b>${a.id}</b><span>${x?fmt(x.p,a.cur):'…'}</span><small class="${x?cl(x.c):'mu'}">${x?pct(x.c):'niet beschikbaar'}</small></button>`}).join('');
+  document.querySelectorAll('#assets button').forEach(b=>b.onclick=()=>{cur=b.dataset.i;render();widgets()});
+  const a=get(cur),x=q[cur],h=st.h[cur]||{};
+  $('cn').textContent=a.n;
+  $('pr').textContent=x?fmt(x.p,a.cur):'Koers niet beschikbaar';
+  $('c24').textContent=x?pct(x.c)+' (24u)':'';$('c24').className=x?cl(x.c):'';
+  let t='Geen positie ingesteld. Voeg die toe bij Instellingen.';
+  if(x&&h.a>0){
+    t=`${h.a} stuks, waarde ${fmt(h.a*x.p,a.cur)}`;
+    if(h.b>0){const g=h.a*(x.p-h.b);t+=`, ${g>=0?'winst':'verlies'} ${fmt(Math.abs(g),a.cur)} (${pct((x.p/h.b-1)*100)})`}
+  }
+  $('pos').textContent=t;
+  let val=st.cash,gain=0,miss=false;
+  A.forEach(b=>{const hh=st.h[b.id];if(!hh||!(hh.a>0))return;
+    const xx=q[b.id],v=xx?toEur(hh.a*xx.p,b):null;
+    if(v===null){miss=true;return}
+    val+=v;if(hh.b>0)gain+=toEur(hh.a*(xx.p-hh.b),b)});
+  $('tot').textContent=fmt(val,'EUR');
+  $('pl').innerHTML=`Winst of verlies op posities: <b class="${cl(gain)}">${gain>=0?'+':'-'}${fmt(Math.abs(gain),'EUR')}</b>`+(miss?'<br>Let op: een koers ontbreekt, die positie is niet meegeteld.':'');
+}
+
+function tv(el,name,cfg){
+  const box=$(el);box.innerHTML='';
+  const w=document.createElement('div');w.className='tradingview-widget-container__widget';box.appendChild(w);
+  const s=document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';
+  s.async=true;s.innerHTML=JSON.stringify(cfg);box.appendChild(s);
+}
+function widgets(){
+  const a=get(cur);
+  tv('chart','mini-symbol-overview',{symbol:a.tc,width:'100%',height:400,locale:'nl_NL',dateRange:'1M',colorTheme:'dark',isTransparent:true,autosize:false,largeChartUrl:'',chartOnly:false,noTimeScale:false});
+  tv('meter','technical-analysis',{interval:'1D',width:'100%',height:420,isTransparent:true,symbol:a.ts,showIntervalTabs:true,displayMode:'single',locale:'nl_NL',colorTheme:'dark'});
+  tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:true,displayMode:'regular',width:'100%',height:480,colorTheme:'dark',locale:'nl_NL'});
+  setTimeout(()=>{$('hint').style.display=document.querySelector('#chart iframe')?'none':'block'},8000);
+}
+
+function settings(){
+  $('cash').value=st.cash||'';
+  $('hold').innerHTML=A.map(a=>{const h=st.h[a.id]||{};
+    return `<div class="grid"><label><span>${a.n}: aantal</span><input data-k="${a.id}a" type="number" min="0" step="any" value="${h.a||''}"></label><label><span>Aankoopprijs (${a.cur==='EUR'?'€':'$'})</span><input data-k="${a.id}b" type="number" min="0" step="any" value="${h.b||''}"></label></div>`}).join('');
+}
+$('save').onclick=()=>{
+  st.cash=+$('cash').value||0;
+  A.forEach(a=>{st.h[a.id]={a:+document.querySelector(`[data-k="${a.id}a"]`).value||0,b:+document.querySelector(`[data-k="${a.id}b"]`).value||0}});
+  save();render();$('msg').textContent='Opgeslagen.';
+};
+$('reset').onclick=()=>{if(confirm('Alle ingevulde bedragen wissen?')){st={cash:0,h:{}};save();settings();render();$('msg').textContent='Alles gewist.'}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));
+  $('dash').hidden=b.dataset.v!=='dash';$('set').hidden=b.dataset.v!=='set';$('msg').textContent='';
+});
+settings();render();widgets();refresh();setInterval(refresh,60000);
+</script>
+</body>
+</html>
