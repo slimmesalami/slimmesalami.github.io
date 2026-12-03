@@ -69,13 +69,29 @@ a.n:hover .nt{text-decoration:underline}
 .ask:focus-within{border-color:var(--ac)}
 .ask input{flex:1;border:0;background:none;padding:6px 0;outline:0}
 .ask button{background:var(--ac);color:#fff;font-weight:800;border-radius:999px;width:38px;height:38px}
-label{display:block;margin:0 0 16px}
-label span{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
-input{width:100%;font:inherit;color:var(--tx);background:var(--well);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-#set{max-width:560px;margin:0 auto}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.save{background:var(--ac);color:#fff;font-weight:800;border-radius:10px;padding:11px 22px}
-.del{color:var(--dn);margin-left:16px}
+a{color:var(--ac)}
+.sh h1{font-size:28px;letter-spacing:-.02em;margin:18px auto 4px;max-width:1100px}
+.sh p{margin:0 auto;max-width:1100px}
+.sg{max-width:1100px;margin:18px auto 0}
+@media(min-width:1000px){.sg{grid-template-columns:1.5fr 1fr}}
+.in{display:flex;align-items:center;gap:8px;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.in:focus-within{border-color:var(--ac)}
+.in span{color:var(--mu)}
+.in input{flex:1;min-width:0;width:100%;border:0;background:none;color:var(--tx);font:inherit;padding:11px 0;outline:0}
+.field{margin-bottom:14px}
+.field label,.pos label{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
+.pos{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;align-items:end;padding:16px 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pa{grid-column:1/-1}}
+.pa{display:flex;gap:12px;align-items:center}
+.av2{width:42px;height:42px;border-radius:50%;background:#2a2e39;display:grid;place-items:center;font-size:11px;font-weight:800}
+.chip{float:right;font-size:12px;text-transform:none;letter-spacing:0;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mu)}
+.chip.ok{color:var(--up);border-color:var(--up)}
+.pv{display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--line)}
+.ghost,.del{border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600}
+.ghost:hover{border-color:var(--ac)}
+.del{color:var(--dn)}
+.sbar{position:sticky;bottom:0;max-width:1100px;margin:16px auto 0;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:14px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+.save{background:var(--ac);color:#fff;font-weight:800;border-radius:10px;padding:11px 30px}
 footer{color:var(--mu);font-size:12px;padding-top:8px}
 </style>
 </head>
@@ -120,18 +136,33 @@ footer{color:var(--mu);font-size:12px;padding-top:8px}
   </div>
 
   <div class="panel"><div class="ph">Economische kalender</div><div id="cal"></div></div>
-  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en kalender: TradingView. Nieuws: Google News. AI: Google Gemini. Versie 8.</footer>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en kalender: TradingView. Nieuws: Google News. AI: Google Gemini. Versie 9.</footer>
 </div>
 
 <div id="set" hidden>
-  <div class="panel">
-    <div class="ph">Instellingen</div>
-    <label><span>Cash (€)</span><input id="cash" type="number" min="0" step="any"></label>
-    <div id="hold"></div>
-    <label><span>Gemini API-sleutel (gratis) voor de AI. Maak er een op aistudio.google.com/apikey. De sleutel blijft alleen in jouw browser.</span><input id="gkey" type="password" autocomplete="off"></label>
-    <button class="save" id="save">Opslaan</button><button class="del" id="reset">Alles wissen</button>
-    <div id="msg" class="mu" style="margin-top:12px"></div>
+  <div class="sh"><h1>Instellingen</h1><p class="mu">Alles blijft in jouw browser. Pas aan en klik onderaan op Opslaan.</p></div>
+  <div class="grid sg">
+    <div class="panel">
+      <div class="ph">Portefeuille (fictief geld)</div>
+      <div class="field"><label for="cash">Cash</label><div class="in"><span>€</span><input id="cash" type="number" min="0" step="any" placeholder="0"></div></div>
+      <div id="hold"></div>
+      <div class="pv"><span class="mu">Totale waarde met deze invoer</span><b id="pv">…</b></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="panel">
+        <div class="ph">AI-assistent <span id="kst" class="chip">Niet ingesteld</span></div>
+        <p class="mu s" style="margin-top:0">BOB en de AI-samenvatting gebruiken een gratis Gemini-sleutel. Maak er een op <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. De sleutel blijft alleen in jouw browser.</p>
+        <div class="field"><label for="gkey">API-sleutel</label><div class="in"><input id="gkey" type="password" autocomplete="off" placeholder="Plak je sleutel"><button type="button" id="eye" class="lnk">Toon</button></div></div>
+        <button class="ghost" id="test">Test verbinding</button> <span id="tmsg" class="mu s"></span>
+      </div>
+      <div class="panel">
+        <div class="ph">Gegevens</div>
+        <p class="mu s" style="margin-top:0">Je bedragen en je sleutel staan alleen op dit toestel, in deze browser.</p>
+        <button class="del" id="reset">Alles wissen</button>
+      </div>
+    </div>
   </div>
+  <div class="sbar"><span id="msg" class="mu s"></span><button class="save" id="save">Opslaan</button></div>
 </div>
 </main>
 
@@ -147,21 +178,23 @@ const YF='https://query1.finance.yahoo.com/v8/finance/chart/';
 const GM='https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite'];
 const NQ={
- BTC:'bitcoin (Fed OR inflation OR ETF OR SEC OR regulation OR "interest rates" OR liquidations)',
- SOL:'solana (ETF OR SEC OR upgrade OR outage OR regulation OR staking)',
- NVDA:'nvidia (earnings OR "export controls" OR China OR tariffs OR "AI chips" OR Fed)'
+ BTC:{a:'bitcoin BTC price',s:'crypto market ETF'},
+ SOL:{a:'solana SOL crypto',s:'crypto market ETF'},
+ NVDA:{a:'nvidia NVDA stock',s:'semiconductor AI chips stocks'}
 };
-const MACRO='(Fed OR "interest rates" OR inflation OR CPI OR "producer prices" OR PPI OR "jobs report" OR tariffs) markets';
+const SECTOR={BTC:'Cryptomarkt in het algemeen',SOL:'Cryptomarkt in het algemeen',NVDA:'Techsector en chips'};
+const MACRO='Fed inflation interest rates markets';
 const CHIPS=['Waarom staat de meter zo?','Hoe staat mijn portefeuille ervoor?','Wat is het belangrijkste nieuws nu?','Vergelijk BTC, SOL en NVIDIA'];
 const $=id=>document.getElementById(id);
 const fmt=(n,c)=>n.toLocaleString('nl-BE',{style:'currency',currency:c,maximumFractionDigits:Math.abs(n)<10?4:2});
 const pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
 const cl=n=>n>=0?'up':'dn';
+const tf=(u,o,ms=12000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let st={};try{st=JSON.parse(localStorage.getItem('cd2')||'{}')}catch(e){}
 st.cash=st.cash||0;st.h=st.h||{};
 const save=()=>{try{localStorage.setItem('cd2',JSON.stringify(st))}catch(e){}};
-let cur='BTC',q={},fx=null,info={},feed={},fng=null,chat=[];
+let cur='BTC',q={},fx=null,info={},feed={},fng=null,chat=[],busy=false;
 const get=id=>A.find(a=>a.id===id);
 
 /* ---------- koersen ---------- */
@@ -176,12 +209,12 @@ async function refresh(){
     (async()=>{try{fx=+(await(await fetch(BN+'ticker/price?symbol=EURUSDT')).json()).price}catch(e){}})()
   ]);
   $('upd').textContent='Bijgewerkt '+new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
-  render();stats();
+  render();stats();if(!$('set').hidden)preview();
 }
 const toEur=(v,a)=>a.cur==='EUR'?v:(fx?v/fx:null);
-function portfolio(){
-  let val=st.cash,gain=0,miss=false;const rows=[];
-  A.forEach(b=>{const h=st.h[b.id];if(!h||!(h.a>0))return;
+function portfolio(S=st){
+  let val=S.cash||0,gain=0,miss=false;const rows=[];
+  A.forEach(b=>{const h=S.h[b.id];if(!h||!(h.a>0))return;
     const x=q[b.id],v=x?toEur(h.a*x.p,b):null;
     if(v===null){miss=true;return}
     const g=h.b>0?toEur(h.a*(x.p-h.b),b):0;
@@ -268,21 +301,24 @@ function widgets(){
 /* ---------- nieuws ---------- */
 const D=s=>{const d=new Date(/^\d{4}-\d\d-\d\d \d/.test(s)?s.replace(' ','T')+'Z':s);return isNaN(d)?null:d};
 const ago=d=>{if(!d)return'';const m=Math.max(1,Math.round((Date.now()-d)/60000));return m<60?m+' min geleden':m<1440?Math.round(m/60)+' u geleden':Math.round(m/1440)+' d geleden'};
-async function rss(query){
-  const u='https://news.google.com/rss/search?q='+encodeURIComponent(query+' when:2d')+'&hl=en-US&gl=US&ceid=US:en';
+async function rss(query,when){
+  const u='https://news.google.com/rss/search?q='+encodeURIComponent(query+' when:'+when)+'&hl=en-US&gl=US&ceid=US:en';
   let it=[];
-  try{const d=await(await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json();if(d.status==='ok'&&d.items)it=d.items.map(i=>({t:i.title,l:i.link,d:D(i.pubDate)}))}catch(e){}
-  if(!it.length){try{const x=await(await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u))).text();it=[...new DOMParser().parseFromString(x,'text/xml').querySelectorAll('item')].map(n=>({t:n.querySelector('title').textContent,l:n.querySelector('link').textContent,d:D(n.querySelector('pubDate').textContent)}))}catch(e){}}
+  try{const d=await(await tf('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json();if(d.status==='ok'&&d.items)it=d.items.map(i=>({t:i.title,l:i.link,d:D(i.pubDate)}))}catch(e){}
+  if(!it.length){try{const x=await(await tf('https://api.allorigins.win/raw?url='+encodeURIComponent(u))).text();it=[...new DOMParser().parseFromString(x,'text/xml').querySelectorAll('item')].map(n=>({t:n.querySelector('title').textContent,l:n.querySelector('link').textContent,d:D(n.querySelector('pubDate').textContent)}))}catch(e){}}
   const seen=new Set();
   return it.filter(i=>i.t&&!seen.has(i.t)&&seen.add(i.t)).sort((a,b)=>(b.d||0)-(a.d||0));
 }
 async function loadNews(id){
   const f=feed[id];if(f&&Date.now()-f.t<900000)return f;
-  const mc=feed.macro&&Date.now()-feed.macro.t<900000?feed.macro.items:null;
-  const [a,m]=await Promise.all([rss(NQ[id]),mc||rss(MACRO)]);
-  if(!a.length&&!m.length)throw new Error('geen nieuws gevonden');
-  if(!mc&&m.length)feed.macro={t:Date.now(),items:m};
-  return feed[id]={t:Date.now(),a:a.slice(0,7),m:m.slice(0,6)};
+  const k='s:'+NQ[id].s,fresh=x=>x&&Date.now()-x.t<900000;
+  const sc=fresh(feed[k])?feed[k].items:null,mc=fresh(feed.macro)?feed.macro.items:null;
+  const [a,s0,m0]=await Promise.all([rss(NQ[id].a,'2d'),sc||rss(NQ[id].s,'2d'),mc||rss(MACRO,'1d')]);
+  if(!a.length&&!s0.length&&!m0.length)throw new Error('geen nieuws gevonden');
+  if(!sc&&s0.length)feed[k]={t:Date.now(),items:s0};
+  if(!mc&&m0.length)feed.macro={t:Date.now(),items:m0};
+  const seen=new Set(a.map(i=>i.t)),fl=l=>l.filter(i=>!seen.has(i.t)&&seen.add(i.t));
+  return feed[id]={t:Date.now(),a:a.slice(0,6),s:fl(s0).slice(0,5),m:fl(m0).slice(0,6)};
 }
 function list(box,title,items){
   box.appendChild(el('div','sub',title));
@@ -296,36 +332,46 @@ function list(box,title,items){
 }
 async function news(){
   const a=get(cur),box=$('feed');box.textContent='Nieuws laden…';
-  try{const f=await loadNews(a.id);if(a.id!==cur)return;box.textContent='';list(box,'Over '+a.n,f.a);list(box,'Economie en beleid',f.m)}
+  try{const f=await loadNews(a.id);if(a.id!==cur)return;box.textContent='';list(box,'Over '+a.n,f.a);list(box,SECTOR[a.id],f.s);list(box,'Economie en beleid (heel de markt)',f.m)}
   catch(e){if(a.id===cur)box.textContent='Nieuws laden mislukt: '+e.message}
 }
 const lines=items=>items.map(i=>'- '+i.t+(i.d?' ('+ago(i.d)+')':'')).join('\n');
 
 /* ---------- AI ---------- */
-async function gemini(body){
+async function gemini(body,key=st.key){
   let err;
   for(const m of MODELS){
     try{
-      const r=await fetch(GM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify(body)});
+      const r=await tf(GM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)},30000);
       const d=await r.json();
       if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
-      const p=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts;
-      if(!p)throw new Error('leeg antwoord');
-      return p.map(x=>x.text||'').join('').trim();
-    }catch(e){err=e}
+      const c=d.candidates&&d.candidates[0];
+      const x=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join('').trim():'';
+      if(!x)throw new Error(d.promptFeedback&&d.promptFeedback.blockReason?'geblokkeerd door Google ('+d.promptFeedback.blockReason+')':'leeg antwoord ('+((c&&c.finishReason)||'onbekend')+')');
+      return x;
+    }catch(e){err=e.name==='AbortError'?new Error('te lang gewacht'):e}
   }
   throw err;
 }
 async function summarize(force){
   const a=get(cur),box=$('sum');
   if(!st.key){box.textContent='Plak je gratis Gemini-sleutel bij Instellingen om de AI-samenvatting te zien.';return}
-  const ck='sum2_'+a.id;let c=null;
+  const ck='sum3_'+a.id;let c=null;
   try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
   if(!force&&c&&Date.now()-c.t<1800000){box.textContent=c.x;return}
   box.textContent='AI vat het nieuws samen…';
   try{
     const f=await loadNews(a.id);
-    const x=await gemini({contents:[{role:'user',parts:[{text:`Hieronder staan nieuwskoppen van de laatste 2 dagen over ${a.n} en over economie en beleid. Schrijf in het Nederlands: maximaal 4 korte punten met wat ik meteen moet weten en wat de koers kan beïnvloeden, daarna één regel: het sentiment is positief, negatief of neutraal, met de reden. Gebruik alleen deze koppen en verzin niets. Geen sterretjes of opmaak. Geen persoonlijk financieel advies.\n\nOver ${a.n}:\n${lines(f.a)}\n\nEconomie en beleid:\n${lines(f.m)}`}]}]});
+    const x=await gemini({contents:[{role:'user',parts:[{text:`Hieronder staan nieuwskoppen van de laatste dagen: over ${a.n}, over de sector en over economie en beleid die de hele markt raakt. Schrijf in het Nederlands: maximaal 4 korte punten met wat ik meteen moet weten en wat de koers kan beïnvloeden (noem ook wat de hele markt raakt), daarna één regel: het sentiment is positief, negatief of neutraal, met de reden. Gebruik alleen deze koppen en verzin niets. Geen sterretjes of opmaak. Geen persoonlijk financieel advies.
+
+Over ${a.n}:
+${lines(f.a)}
+
+${SECTOR[a.id]}:
+${lines(f.s)}
+
+Economie en beleid:
+${lines(f.m)}`}]}]});
     try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),x}))}catch(e){}
     if(a.id===cur)box.textContent=x;
   }catch(e){if(a.id===cur)box.textContent='Samenvatting mislukt: '+e.message}
@@ -340,7 +386,7 @@ function ctx(){
   A.forEach(a=>{const x=q[a.id],i=info[a.id];
     t+=`\n\n${a.n} (${a.id}, prijzen in ${a.cur}): `+(x?`koers ${n(x.p)}, 24u ${n(x.c)}%, 24u hoog ${n(x.h)}, laag ${n(x.l)}, volume ${Math.round(x.v||0)}`:'koers onbekend');
     if(i)t+=`\nIndicatoren: RSI(14) ${n(i.rsi)}; gemiddelde 20d ${n(i.s20)}, 50d ${n(i.s50)}, 200d ${n(i.s200)}; verandering 7d ${n(i.c7)}%, 30d ${n(i.c30)}%, 90d ${n(i.c90)}%; hoogste 1 jaar ${n(i.hi)}, laagste ${n(i.lo)}.\nLaatste 30 dagslotkoersen: ${i.s.join(', ')}`;
-    if(feed[a.id])t+=`\nNieuws over ${a.n}:\n${lines(feed[a.id].a)}`;
+    if(feed[a.id])t+=`\nNieuws over ${a.n}:\n${lines(feed[a.id].a)}\n${SECTOR[a.id]}:\n${lines(feed[a.id].s)}`;
   });
   if(fng)t+=`\n\nCrypto Fear & Greed index: ${fng}.`;
   if(feed.macro)t+=`\n\nNieuws over economie en beleid (Fed, inflatie, rente, tarieven):\n${lines(feed.macro.items.slice(0,8))}`;
@@ -349,34 +395,68 @@ function ctx(){
 function addMsg(c,txt){const d=el('div','m '+c,txt);$('msgs').appendChild(d);$('msgs').scrollTop=1e6;return d}
 function reset(){chat=[];$('msgs').innerHTML='';addMsg('bot',`Hoi, ik ben ${BOT}. Ik ken je koersen, cijfers, posities en het laatste nieuws op deze pagina. Waar kan ik mee helpen?`);$('chips').hidden=false}
 async function ask(text){
-  const inp=$('q');text=(text||inp.value).trim();if(!text)return;
-  if(!st.key){addMsg('bot','Plak eerst je gratis Gemini-sleutel bij Instellingen.');return}
-  inp.value='';$('chips').hidden=true;addMsg('me',text);chat.push({role:'user',parts:[{text}]});
+  const inp=$('q');text=(text||inp.value).trim();if(!text||busy)return;
+  inp.value='';addMsg('me',text);
+  if(!st.key){addMsg('bot','Ik heb eerst je gratis Gemini-sleutel nodig. Plak die bij Instellingen, onder AI-assistent.');return}
+  busy=true;$('chips').hidden=true;chat.push({role:'user',parts:[{text}]});
   const b=addMsg('bot',BOT+' denkt na…');
   try{
-    await Promise.all(A.map(a=>loadNews(a.id).catch(()=>{})));
-    const sys=`Je heet ${BOT} en je bent de scherpe, rustige financiële assistent in het persoonlijke dashboard van de gebruiker. Antwoord in het Nederlands. Begin met een kort, direct antwoord en geef daarna de belangrijkste redenen met exacte cijfers uit de data. Weeg altijd twee kanten: argumenten die het beeld ondersteunen én tegenargumenten of risico's. Leg indicatoren (RSI, gemiddelden, Fear & Greed, nieuws, rente en inflatie) kort uit in gewone taal. Zeg wat de gebruiker daarna in de gaten kan houden. Denk in scenario's (als dit gebeurt, dan...) en doe niet alsof je de toekomst kent. Je mag zeggen hoe de signalen overwegend wijzen, bijvoorbeeld overwegend dalend of stijgend. Je geeft geen persoonlijk financieel advies en geen opdracht om te kopen of te verkopen: de beslissing is van de gebruiker. Je bent een AI en geen erkend adviseur. Gebruik alleen de data hieronder. Staat iets er niet in, zeg dat eerlijk en verzin niets. Je hebt geen vrije toegang tot het internet. Houd antwoorden meestal onder 180 woorden, in korte alinea's of regels met een streepje. Gebruik geen sterretjes of andere opmaak.\n\nDATA:\n${ctx()}`;
-    const x=await gemini({systemInstruction:{parts:[{text:sys}]},contents:chat.slice(-10)});
+    await Promise.race([Promise.all(A.map(a=>loadNews(a.id).catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
+    const sys=`Je heet ${BOT}. Je bent de vriendelijke, scherpe assistent in het persoonlijke beleggingsdashboard van de gebruiker. Je specialiteit is de markt (de crypto's en het aandeel op dit dashboard, nieuws, economie, indicatoren) en deze website. Maar je kunt over alles praten en elke vraag beantwoorden: smalltalk zoals "hoe gaat het", uitleg, rekenen, algemene kennis, schrijven, tips. Een gewone of korte vraag beantwoord je gewoon normaal en kort, zonder er marktdata bij te halen. Je praat natuurlijk, als een slimme collega.
+
+Bij vragen over de markt: begin met een kort, direct antwoord, geef daarna de belangrijkste redenen met exacte cijfers uit DATA, weeg beide kanten (argumenten en tegenargumenten), noem risico's en wat de gebruiker daarna kan volgen. Denk in scenario's en doe niet alsof je de toekomst kent. Je mag zeggen hoe de signalen overwegend wijzen (bijvoorbeeld overwegend dalend). Voor marktcijfers en nieuws gebruik je alleen DATA en verzin je niets: staat iets er niet in, zeg dat eerlijk. Voor algemene kennis mag je je eigen kennis gebruiken, maar zeg erbij dat die niet live is als dat uitmaakt. Je hebt geen vrije toegang tot het internet. Je geeft geen persoonlijk financieel advies en geen opdracht om te kopen of te verkopen: de beslissing is van de gebruiker. Je bent een AI en geen erkend adviseur.
+
+Taal: Nederlands, tenzij de gebruiker een andere taal gebruikt. Houd antwoorden meestal onder 150 woorden, in korte alinea's of regels met een streepje. Gebruik geen sterretjes of andere opmaak.
+
+OVER DE WEBSITE: Het dashboard heeft twee tabbladen: Dashboard en Instellingen. Bovenaan staan de fictieve portefeuille en drie kaarten (Bitcoin, Solana, NVIDIA) om tussen te wisselen. Daaronder de interactieve grafiek (tijdsduur kiesbaar van 1 minuut tot dag), de technische-analysemeter van TradingView (links verkopen, midden neutraal, rechts kopen, tijdsvak kiesbaar) en "Cijfers achter de meter" met eigen berekende RSI en gemiddelden. Daarna het nieuws met een AI-samenvatting (klik op een kop om het artikel te openen), jij (${BOT}) en een economische kalender. Cash, aantallen, aankoopprijzen en de gratis Gemini-sleutel stel je in bij Instellingen en sla je op met Opslaan. De portefeuille is fictief: er wordt niets echt gekocht. Koersen verversen elke minuut. Alle gegevens blijven in de browser.
+
+DATA:
+${ctx()}`;
+    let h=chat.slice(-10);while(h.length&&h[0].role!=='user')h.shift();
+    const x=await gemini({systemInstruction:{parts:[{text:sys}]},contents:h});
     chat.push({role:'model',parts:[{text:x}]});b.textContent=x;
-  }catch(e){chat.pop();b.textContent='Mislukt: '+e.message}
-  $('msgs').scrollTop=1e6;
+  }catch(e){chat.pop();b.textContent='Dat lukte niet ('+e.message+'). Probeer het nog eens.';inp.value=text}
+  busy=false;$('msgs').scrollTop=1e6;
 }
 
 /* ---------- instellingen ---------- */
 function settings(){
   $('cash').value=st.cash||'';$('gkey').value=st.key||'';
-  $('hold').innerHTML=A.map(a=>{const h=st.h[a.id]||{};
-    return `<div class="two"><label><span>${a.n}: aantal</span><input data-k="${a.id}a" type="number" min="0" step="any" value="${h.a||''}"></label><label><span>Aankoopprijs (${a.cur==='EUR'?'€':'$'})</span><input data-k="${a.id}b" type="number" min="0" step="any" value="${h.b||''}"></label></div>`}).join('');
+  $('hold').innerHTML=A.map(a=>{const h=st.h[a.id]||{},u=a.cur==='EUR'?'€':'$';
+    return `<div class="pos"><div class="pa"><div class="av2">${a.id}</div><div><b>${a.n}</b><div class="mu s" data-pv="${a.id}"></div></div></div><div><label>Aantal</label><div class="in"><input data-k="${a.id}a" type="number" min="0" step="any" placeholder="0" value="${h.a||''}"></div></div><div><label>Aankoopprijs</label><div class="in"><span>${u}</span><input data-k="${a.id}b" type="number" min="0" step="any" placeholder="0" value="${h.b||''}"></div></div></div>`}).join('');
+  document.querySelectorAll('#set input').forEach(i=>i.oninput=()=>{preview();keyState();$('msg').textContent='Niet-opgeslagen wijzigingen'});
+  keyState();preview();$('msg').textContent='';
+}
+function readForm(){
+  const h={};A.forEach(a=>{h[a.id]={a:+document.querySelector(`[data-k="${a.id}a"]`).value||0,b:+document.querySelector(`[data-k="${a.id}b"]`).value||0}});
+  return{cash:+$('cash').value||0,h};
+}
+function preview(){
+  const f=readForm();
+  $('pv').textContent=fmt(portfolio(f).val,'EUR');
+  A.forEach(a=>{const e=document.querySelector(`[data-pv="${a.id}"]`),h=f.h[a.id],x=q[a.id];
+    e.textContent=!x?'koers laden…':h.a>0?`Nu ${fmt(h.a*x.p,a.cur)}`+(h.b>0?' · '+pct((x.p/h.b-1)*100):''):'Geen positie · koers '+fmt(x.p,a.cur)});
+}
+function keyState(ok){
+  const k=$('gkey').value.trim(),c=$('kst');
+  c.textContent=ok===true?'Werkt':ok===false?'Werkt niet':k?'Sleutel ingevuld':'Niet ingesteld';
+  c.className='chip'+(ok===true?' ok':'');
 }
 $('save').onclick=()=>{
-  st.cash=+$('cash').value||0;st.key=$('gkey').value.trim();
-  A.forEach(a=>{st.h[a.id]={a:+document.querySelector(`[data-k="${a.id}a"]`).value||0,b:+document.querySelector(`[data-k="${a.id}b"]`).value||0}});
-  save();render();$('msg').textContent='Opgeslagen.';summarize(true);
+  const f=readForm();st.cash=f.cash;st.h=f.h;st.key=$('gkey').value.trim();
+  save();render();$('msg').textContent='Opgeslagen ✓';keyState();summarize(true);
 };
-$('reset').onclick=()=>{if(confirm('Alle ingevulde bedragen wissen?')){st={cash:0,h:{}};save();settings();render();$('msg').textContent='Alles gewist.'}};
+$('test').onclick=async()=>{
+  const k=$('gkey').value.trim();if(!k){$('tmsg').textContent='Vul eerst een sleutel in.';return}
+  $('tmsg').textContent='Testen…';
+  try{await gemini({contents:[{role:'user',parts:[{text:'Zeg alleen: ok'}]}]},k);$('tmsg').textContent='';keyState(true)}
+  catch(e){$('tmsg').textContent=e.message;keyState(false)}
+};
+$('eye').onclick=()=>{const g=$('gkey');g.type=g.type==='password'?'text':'password';$('eye').textContent=g.type==='password'?'Toon':'Verberg'};
+$('reset').onclick=()=>{if(confirm('Alle ingevulde bedragen en je sleutel wissen?')){st={cash:0,h:{}};save();settings();render();$('msg').textContent='Alles gewist.'}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));
-  $('dash').hidden=b.dataset.v!=='dash';$('set').hidden=b.dataset.v!=='set';$('msg').textContent='';
+  $('dash').hidden=b.dataset.v!=='dash';$('set').hidden=b.dataset.v!=='set';if(b.dataset.v==='set')settings();
 });
 $('ai').onclick=()=>summarize(true);
 $('send').onclick=()=>ask();
