@@ -38,7 +38,8 @@ input{width:100%;font:inherit;color:var(--tx);background:#0b0b0b;border:1px soli
 .del{color:var(--dn);margin-left:16px}
 .ai{display:block;width:100%;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:600}
 #sum{white-space:pre-wrap;font-size:14px;margin-bottom:16px}
-#chart{height:480px;background:#000;overflow:hidden;position:relative;margin-bottom:8px}#chart .tradingview-widget-container__widget{height:100%}
+#chart{overflow:hidden;margin-bottom:8px}
+#chart iframe{height:480px!important;width:100%!important;display:block}
 footer{color:var(--mu);font-size:12px;padding-top:18px}
 </style>
 </head>
@@ -66,7 +67,7 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
   </section>
   <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
   <section><h2>Recent nieuws</h2><button id="ai" class="ai">Vat het nieuws samen met AI</button><div id="sum"></div><div id="news"></div></section>
-  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 4.</footer>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 5.</footer>
 </div>
 
 <div id="set" hidden>
@@ -154,10 +155,11 @@ function widgets(){
 async function headlines(a){
   const Q={BTC:'bitcoin price',SOL:'solana crypto',NVDA:'nvidia NVDA stock'};
   const rss='https://news.google.com/rss/search?q='+encodeURIComponent(Q[a.id]+' when:1d')+'&hl=en-US&gl=US&ceid=US:en';
-  const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
-  const d=await r.json();
-  if(d.status!=='ok'||!d.items||!d.items.length)throw new Error('geen nieuwskoppen gevonden');
-  return d.items.slice(0,15).map(i=>'- '+i.title).join('\n');
+  let t=[];
+  try{const d=await(await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss))).json();if(d.status==='ok'&&d.items)t=d.items.map(i=>i.title)}catch(e){}
+  if(!t.length){try{const x=await(await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(rss))).text();t=[...new DOMParser().parseFromString(x,'text/xml').querySelectorAll('item > title')].map(n=>n.textContent)}catch(e){}}
+  if(!t.length)throw new Error('geen nieuwskoppen gevonden');
+  return t.slice(0,15).map(x=>'- '+x).join('\n');
 }
 async function summarize(force){
   const a=get(cur),box=$('sum');
