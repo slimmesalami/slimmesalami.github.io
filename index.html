@@ -9,8 +9,8 @@
 <style>
 :root{--bg:#000;--line:#1d1d1d;--tx:#f2f2f2;--mu:#7d7d7d;--up:#2fd47a;--dn:#ff5a5f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Manrope,system-ui,sans-serif;padding:14px 16px 56px}
-main{max-width:680px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Manrope,system-ui,sans-serif;padding:14px 20px 56px}
+main{max-width:1400px;margin:0 auto}
 nav.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
 nav.top b{font-weight:800;font-size:17px}
 nav.top div{display:flex;gap:18px}
@@ -18,28 +18,38 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .tab{color:var(--mu);padding:4px 0;border-bottom:2px solid transparent}
 .tab.on{color:var(--tx);border-color:var(--tx)}
-section{padding:22px 0;border-bottom:1px solid var(--line)}
+section{padding:22px 0;border-bottom:1px solid var(--line);min-width:0}
 h2{font-size:14px;font-weight:600;color:var(--mu);margin:0 0 12px}
-.big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.mid{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.mid{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .mu{color:var(--mu)}.up{color:var(--up)}.dn{color:var(--dn)}
-#assets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.g{display:grid;gap:0 32px;align-items:start}
+@media(min-width:1000px){.g2{grid-template-columns:1.8fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+#assets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 #assets button{text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 #assets button.on{border-color:var(--tx)}
 #assets b{display:block}#assets span{display:block;font-size:13px}#assets small{font-size:12px}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
 #pos{margin-top:6px;font-weight:600}
+#chart{overflow:hidden;margin-top:12px}
+#chart iframe{height:520px!important;width:100%!important;display:block}
 #hint{display:none;margin:14px 0 0;padding:12px;border:1px solid var(--dn);border-radius:10px;color:var(--dn);font-size:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ai{display:block;width:100%;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:600}
+#sum{white-space:pre-wrap;font-size:14px;margin-bottom:8px}
+#msgs{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.m{padding:9px 12px;border-radius:10px;font-size:14px;white-space:pre-wrap}
+.m.me{background:#1a1a1a;align-self:flex-end;max-width:92%}
+.m.bot{border:1px solid var(--line);align-self:flex-start;max-width:96%}
+.ask{display:flex;gap:8px}
+.ask button{background:var(--tx);color:#000;font-weight:800;border-radius:8px;padding:0 16px}
 label{display:block;margin:0 0 14px}
 label span{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
 input{width:100%;font:inherit;color:var(--tx);background:#0b0b0b;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}
+#set section>*{max-width:520px}
 .save{background:var(--tx);color:#000;font-weight:800;border-radius:10px;padding:11px 20px}
 .del{color:var(--dn);margin-left:16px}
-.ai{display:block;width:100%;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:600}
-#sum{white-space:pre-wrap;font-size:14px;margin-bottom:16px}
-#chart{overflow:hidden;margin-bottom:8px}
-#chart iframe{height:480px!important;width:100%!important;display:block}
 footer{color:var(--mu);font-size:12px;padding-top:18px}
 </style>
 </head>
@@ -57,17 +67,37 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
     <div id="assets"></div>
     <div id="hint">Grafiek, meter en nieuws laden hier niet. In de Claude-app wordt externe data geblokkeerd. Open je eigen website-link in je browser.</div>
   </section>
-  <section>
-    <div class="head">
-      <div><div class="mu" id="cn"></div><div class="mid" id="pr">…</div></div>
-      <b id="c24"></b>
+
+  <div class="g g2">
+    <section>
+      <div class="head">
+        <div><div class="mu" id="cn"></div><div class="mid" id="pr">…</div></div>
+        <b id="c24"></b>
+      </div>
+      <div id="pos" class="mu"></div>
+      <div id="chart"></div>
+    </section>
+    <div>
+      <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
+      <section><h2>Cijfers achter de meter (eigen berekening)</h2><div id="stats" class="mu">Marktdata laden…</div></section>
     </div>
-    <div id="pos" class="mu"></div>
-    <div id="chart" style="margin-top:12px"></div>
-  </section>
-  <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
-  <section><h2>Recent nieuws</h2><button id="ai" class="ai">Vat het nieuws samen met AI</button><div id="sum"></div><div id="news"></div></section>
-  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 5.</footer>
+  </div>
+
+  <div class="g g3">
+    <section><h2>Recent nieuws</h2><div id="news"></div></section>
+    <section>
+      <h2>AI-samenvatting van het nieuws</h2>
+      <button id="ai" class="ai">Vat het nieuws samen met AI</button><div id="sum"></div>
+    </section>
+    <section>
+      <h2>Vraag het de AI-assistent</h2>
+      <div id="msgs"><div class="m bot">Ik ken de koersen, cijfers, jouw posities en de nieuwskoppen op deze pagina. Vraag bijvoorbeeld: waarom staat de meter op sell?</div></div>
+      <div class="ask"><input id="q" placeholder="Stel je vraag…" autocomplete="off"><button id="send">Vraag</button></div>
+    </section>
+  </div>
+
+  <section><h2>Economische kalender (nieuws dat de markt kan bewegen)</h2><div id="cal"></div></section>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter, nieuws en kalender: TradingView. AI: Google Gemini. Versie 6.</footer>
 </div>
 
 <div id="set" hidden>
@@ -75,7 +105,7 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
     <h2>Instellingen</h2>
     <label><span>Cash (€)</span><input id="cash" type="number" min="0" step="any"></label>
     <div id="hold"></div>
-    <label><span>Gemini API-sleutel (gratis) voor de AI-samenvatting. Maak er een op aistudio.google.com/apikey. De sleutel blijft alleen in jouw browser.</span><input id="gkey" type="password" autocomplete="off"></label>
+    <label><span>Gemini API-sleutel (gratis) voor de AI. Maak er een op aistudio.google.com/apikey. De sleutel blijft alleen in jouw browser.</span><input id="gkey" type="password" autocomplete="off"></label>
     <button class="save" id="save">Opslaan</button><button class="del" id="reset">Alles wissen</button>
     <div id="msg" class="mu" style="margin-top:12px"></div>
   </section>
@@ -89,6 +119,8 @@ const A=[
  {id:'NVDA',n:'NVIDIA',cur:'USD',y:'NVDA',tc:'NASDAQ:NVDA',ts:'NASDAQ:NVDA'}
 ];
 const BN='https://data-api.binance.vision/api/v3/';
+const YF='https://query1.finance.yahoo.com/v8/finance/chart/';
+const MODEL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 const $=id=>document.getElementById(id);
 const fmt=(n,c)=>n.toLocaleString('nl-BE',{style:'currency',currency:c,maximumFractionDigits:Math.abs(n)<10?4:2});
 const pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
@@ -96,28 +128,67 @@ const cl=n=>n>=0?'up':'dn';
 let st={};try{st=JSON.parse(localStorage.getItem('cd2')||'{}')}catch(e){}
 st.cash=st.cash||0;st.h=st.h||{};
 const save=()=>{try{localStorage.setItem('cd2',JSON.stringify(st))}catch(e){}};
-let cur='BTC',q={},fx=null;
+let cur='BTC',q={},fx=null,info={},heads={},fng=null,chat=[];
 const get=id=>A.find(a=>a.id===id);
 
+/* ---------- koersen ---------- */
 async function quote(a){
-  if(a.bn){const d=await(await fetch(BN+'ticker/24hr?symbol='+a.bn)).json();return{p:+d.lastPrice,c:+d.priceChangePercent}}
-  const d=await(await fetch('https://query1.finance.yahoo.com/v8/finance/chart/'+a.y+'?range=1d&interval=1d')).json();
-  const m=d.chart.result[0].meta;
-  return{p:m.regularMarketPrice,c:(m.regularMarketPrice/m.chartPreviousClose-1)*100};
+  if(a.bn){const d=await(await fetch(BN+'ticker/24hr?symbol='+a.bn)).json();return{p:+d.lastPrice,c:+d.priceChangePercent,h:+d.highPrice,l:+d.lowPrice,v:+d.quoteVolume}}
+  const m=(await(await fetch(YF+a.y+'?range=1d&interval=1d')).json()).chart.result[0].meta;
+  return{p:m.regularMarketPrice,c:(m.regularMarketPrice/m.chartPreviousClose-1)*100,h:m.regularMarketDayHigh,l:m.regularMarketDayLow,v:m.regularMarketVolume};
 }
 async function refresh(){
   await Promise.all([
     ...A.map(async a=>{try{q[a.id]=await quote(a)}catch(e){}}),
     (async()=>{try{fx=+(await(await fetch(BN+'ticker/price?symbol=EURUSDT')).json()).price}catch(e){}})()
   ]);
-  render();
+  render();stats();
 }
 const toEur=(v,a)=>a.cur==='EUR'?v:(fx?v/fx:null);
 
+/* ---------- eigen cijfers ---------- */
+const sma=(c,n)=>c.length>=n?c.slice(-n).reduce((a,b)=>a+b,0)/n:null;
+const chg=(c,n)=>c.length>n?(c[c.length-1]/c[c.length-1-n]-1)*100:null;
+function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
+const calc=c=>({p:c[c.length-1],rsi:rsi(c),s20:sma(c,20),s50:sma(c,50),s200:sma(c,200),c7:chg(c,7),c30:chg(c,30),c90:chg(c,90),hi:Math.max(...c),lo:Math.min(...c)});
+async function closes(a){
+  if(a.bn){return(await(await fetch(BN+'klines?symbol='+a.bn+'&interval=1d&limit=365')).json()).map(k=>+k[4])}
+  return(await(await fetch(YF+a.y+'?range=1y&interval=1d')).json()).chart.result[0].indicators.quote[0].close.filter(x=>x!=null);
+}
+async function loadInfo(){
+  await Promise.all([
+    ...A.map(async a=>{try{info[a.id]=calc(await closes(a))}catch(e){}}),
+    (async()=>{try{const d=(await(await fetch('https://api.alternative.me/fng/?limit=1')).json()).data[0];fng=d.value+' ('+d.value_classification+')'}catch(e){}})()
+  ]);
+  stats();
+}
+function stats(){
+  const a=get(cur),x=q[cur],i=info[cur];
+  if(!i&&!x){$('stats').textContent='Marktdata laden…';return}
+  const kv=(k,v)=>`<div class="kv"><span class="mu">${k}</span><b>${v}</b></div>`;
+  const f=n=>n==null?'–':fmt(n,a.cur),p=n=>n==null?'–':`<span class="${cl(n)}">${pct(n)}</span>`;
+  let h='';
+  if(x&&x.h)h+=kv('24u hoog / laag',f(x.h)+' / '+f(x.l));
+  if(x&&x.v)h+=kv('Volume 24u',Math.round(x.v).toLocaleString('nl-BE'));
+  if(i){
+    h+=kv('Verandering 7 / 30 / 90 dagen',p(i.c7)+' / '+p(i.c30)+' / '+p(i.c90));
+    h+=kv('Hoogste / laagste (1 jaar)',f(i.hi)+' / '+f(i.lo));
+    h+=kv('RSI (14 dagen)',i.rsi==null?'–':i.rsi.toFixed(1));
+    h+=kv('Gemiddelde 20 / 50 / 200 dagen',f(i.s20)+' / '+f(i.s50)+' / '+f(i.s200));
+    const pr=x?x.p:i.p,sm=[i.s20,i.s50,i.s200].filter(s=>s!=null),above=sm.filter(s=>pr>s).length;
+    const rs=i.rsi==null?'':i.rsi<30?'RSI onder 30: oververkocht gebied, na zware dalingen volgt soms een herstel.':i.rsi>70?'RSI boven 70: overkocht gebied.':'RSI in het neutrale gebied.';
+    const tr=above===0?'De koers staat onder alle gemiddelden: dalende trend.':above===sm.length?'De koers staat boven alle gemiddelden: stijgende trend.':'De koers staat tussen de gemiddelden: gemengd beeld.';
+    h+=`<p class="mu" style="font-size:13px;margin:10px 0 0">${tr} ${rs} De meter meet dit soort signalen. Ze kijken naar het verleden en voorspellen niets.</p>`;
+  }
+  if(fng&&a.bn)h+=kv('Crypto Fear & Greed',fng);
+  $('stats').innerHTML=h||'Geen marktdata beschikbaar.';
+}
+
+/* ---------- weergave ---------- */
 function render(){
   $('assets').innerHTML=A.map(a=>{const x=q[a.id];
     return `<button data-i="${a.id}" class="${a.id===cur?'on':''}"><b>${a.id}</b><span>${x?fmt(x.p,a.cur):'…'}</span><small class="${x?cl(x.c):'mu'}">${x?pct(x.c):'niet beschikbaar'}</small></button>`}).join('');
-  document.querySelectorAll('#assets button').forEach(b=>b.onclick=()=>{cur=b.dataset.i;render();widgets()});
+  document.querySelectorAll('#assets button').forEach(b=>b.onclick=()=>{cur=b.dataset.i;render();stats();widgets()});
   const a=get(cur),x=q[cur],h=st.h[cur]||{};
   $('cn').textContent=a.n;
   $('pr').textContent=x?fmt(x.p,a.cur):'Koers niet beschikbaar';
@@ -137,6 +208,7 @@ function render(){
   $('pl').innerHTML=`Winst of verlies op posities: <b class="${cl(gain)}">${gain>=0?'+':'-'}${fmt(Math.abs(gain),'EUR')}</b>`+(miss?'<br>Let op: een koers ontbreekt, die positie is niet meegeteld.':'');
 }
 
+/* ---------- TradingView ---------- */
 function tv(el,name,cfg){
   const box=$(el);box.innerHTML='';
   const w=document.createElement('div');w.className='tradingview-widget-container__widget';box.appendChild(w);
@@ -146,12 +218,14 @@ function tv(el,name,cfg){
 }
 function widgets(){
   const a=get(cur);
-  tv('chart','advanced-chart',{autosize:false,width:'100%',height:480,symbol:a.tc,interval:'60',timezone:'Europe/Brussels',theme:'dark',style:'2',locale:'nl_NL',backgroundColor:'#000000',gridColor:'rgba(255,255,255,0.06)',allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:false,hide_legend:false,hide_volume:true,save_image:false,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'});
+  tv('chart','advanced-chart',{autosize:false,width:'100%',height:520,symbol:a.tc,interval:'60',timezone:'Europe/Brussels',theme:'dark',style:'2',locale:'nl_NL',backgroundColor:'#000000',gridColor:'rgba(255,255,255,0.06)',allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:false,hide_legend:false,hide_volume:true,save_image:false,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'});
   tv('meter','technical-analysis',{interval:'1D',width:'100%',height:420,isTransparent:false,backgroundColor:'#000000',symbol:a.ts,showIntervalTabs:true,displayMode:'single',locale:'nl_NL',colorTheme:'dark'});
-  tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:false,backgroundColor:'#000000',displayMode:'regular',width:'100%',height:480,colorTheme:'dark',locale:'nl_NL'});
+  tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:false,backgroundColor:'#000000',displayMode:'regular',width:'100%',height:520,colorTheme:'dark',locale:'nl_NL'});
   setTimeout(()=>{$('hint').style.display=document.querySelector('#chart iframe')?'none':'block'},8000);
   summarize(false);
 }
+
+/* ---------- AI ---------- */
 async function headlines(a){
   const Q={BTC:'bitcoin price',SOL:'solana crypto',NVDA:'nvidia NVDA stock'};
   const rss='https://news.google.com/rss/search?q='+encodeURIComponent(Q[a.id]+' when:1d')+'&hl=en-US&gl=US&ceid=US:en';
@@ -161,26 +235,55 @@ async function headlines(a){
   if(!t.length)throw new Error('geen nieuwskoppen gevonden');
   return t.slice(0,15).map(x=>'- '+x).join('\n');
 }
+async function gemini(body){
+  const r=await fetch(MODEL,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
+  return d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+}
 async function summarize(force){
   const a=get(cur),box=$('sum');
-  if(!st.key){box.innerHTML='Voor de AI-samenvatting heb je een gratis sleutel nodig. Maak die op aistudio.google.com/apikey en plak hem bij Instellingen.';return}
+  if(!st.key){box.textContent='Voor de AI heb je een gratis sleutel nodig. Maak die op aistudio.google.com/apikey en plak hem bij Instellingen.';return}
   const ck='sum_'+a.id;let c=null;
   try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
   if(!force&&c&&Date.now()-c.t<1800000){box.textContent=c.x;return}
   box.textContent='Nieuws ophalen en samenvatten…';
   try{
     let h;
-    try{h=await headlines(a)}catch(e){throw new Error('nieuws ophalen mislukt ('+e.message+')')}
-    const prompt=`Hieronder staan koppen van nieuwsberichten van de laatste 24 uur over ${a.n} (${a.id}). Vat in het Nederlands samen wat ik meteen moet weten: maximaal 5 korte punten, en wat de koers kan beïnvloeden. Gebruik alleen deze koppen en verzin niets. Sluit af met één regel: het sentiment is positief, negatief of neutraal. Gebruik geen sterretjes of opmaak. Geen persoonlijk financieel advies.\n\nKoppen:\n${h}`;
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
-    const d=await r.json();
-    if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
-    const x=d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+    try{h=await headlines(a);heads[a.id]=h}catch(e){throw new Error('nieuws ophalen mislukt ('+e.message+')')}
+    const x=await gemini({contents:[{role:'user',parts:[{text:`Hieronder staan koppen van nieuwsberichten van de laatste 24 uur over ${a.n} (${a.id}). Vat in het Nederlands samen wat ik meteen moet weten: maximaal 5 korte punten, en wat de koers kan beïnvloeden. Gebruik alleen deze koppen en verzin niets. Sluit af met één regel: het sentiment is positief, negatief of neutraal. Gebruik geen sterretjes of opmaak. Geen persoonlijk financieel advies.\n\nKoppen:\n${h}`}]}]});
     box.textContent=x;
     try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),x}))}catch(e){}
   }catch(e){box.textContent='Samenvatting mislukt: '+e.message}
 }
+function ctx(){
+  const n=v=>v==null?'onbekend':(+v).toFixed(2);
+  let t=`Datum en tijd: ${new Date().toLocaleString('nl-BE')}.\nFictieve cash: ${st.cash} euro.\nDe gebruiker bekijkt nu: ${get(cur).n}.`;
+  A.forEach(a=>{const x=q[a.id],i=info[a.id],h=st.h[a.id]||{};
+    t+=`\n\n${a.n} (${a.id}, prijs in ${a.cur}): `+(x?`koers ${n(x.p)}, 24u ${n(x.c)}%, 24u hoog ${n(x.h)}, laag ${n(x.l)}`:'koers onbekend');
+    if(i)t+=`; RSI(14) ${n(i.rsi)}; gemiddelde 20d ${n(i.s20)}, 50d ${n(i.s50)}, 200d ${n(i.s200)}; verandering 7d ${n(i.c7)}%, 30d ${n(i.c30)}%, 90d ${n(i.c90)}%; hoogste 1 jaar ${n(i.hi)}, laagste ${n(i.lo)}`;
+    if(h.a>0)t+=`; positie van de gebruiker: ${h.a} stuks, aankoopprijs ${h.b||'onbekend'}`;
+  });
+  if(fng)t+=`\n\nCrypto Fear & Greed index: ${fng}.`;
+  if(heads[cur])t+=`\n\nNieuwskoppen laatste 24 uur over ${get(cur).n}:\n${heads[cur]}`;
+  return t;
+}
+function addMsg(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('msgs').appendChild(d);$('msgs').scrollTop=1e6;return d}
+async function ask(){
+  const inp=$('q'),text=inp.value.trim();if(!text)return;
+  if(!st.key){addMsg('bot','Plak eerst je gratis Gemini-sleutel bij Instellingen.');return}
+  inp.value='';addMsg('me',text);chat.push({role:'user',parts:[{text}]});
+  const b=addMsg('bot','…');
+  try{
+    if(!heads[cur]){try{heads[cur]=await headlines(get(cur))}catch(e){}}
+    const sys=`Je bent de marktassistent in het persoonlijke dashboard van de gebruiker. Antwoord in het Nederlands, helder en kort (ongeveer 150 woorden, tenzij gevraagd naar meer). Gebruik alleen de data hieronder. Staat iets er niet in, zeg dat eerlijk en verzin geen cijfers of nieuws. Je hebt geen vrije toegang tot het internet. Leg indicatoren uit en geef eerlijk de argumenten voor en tegen. Je geeft geen persoonlijk financieel advies en geeft geen opdracht om te kopen of te verkopen: de beslissing is van de gebruiker. Gebruik geen sterretjes of opmaak.\n\nDATA:\n${ctx()}`;
+    const x=await gemini({systemInstruction:{parts:[{text:sys}]},contents:chat.slice(-8)});
+    chat.push({role:'model',parts:[{text:x}]});b.textContent=x;
+  }catch(e){chat.pop();b.textContent='Mislukt: '+e.message}
+  $('msgs').scrollTop=1e6;
+}
 
+/* ---------- instellingen ---------- */
 function settings(){
   $('cash').value=st.cash||'';$('gkey').value=st.key||'';
   $('hold').innerHTML=A.map(a=>{const h=st.h[a.id]||{};
@@ -196,7 +299,12 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));
   $('dash').hidden=b.dataset.v!=='dash';$('set').hidden=b.dataset.v!=='set';$('msg').textContent='';
 });
-$('ai').onclick=()=>summarize(true);settings();render();widgets();refresh();setInterval(refresh,60000);
+$('ai').onclick=()=>summarize(true);
+$('send').onclick=ask;
+$('q').onkeydown=e=>{if(e.key==='Enter')ask()};
+settings();render();widgets();refresh();loadInfo();
+tv('cal','events',{colorTheme:'dark',isTransparent:false,backgroundColor:'#000000',width:'100%',height:520,locale:'nl_NL',importanceFilter:'-1,0,1',countryFilter:'us,eu,be'});
+setInterval(refresh,60000);setInterval(loadInfo,600000);
 </script>
 </body>
 </html>
