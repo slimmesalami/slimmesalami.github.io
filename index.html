@@ -38,7 +38,7 @@ input{width:100%;font:inherit;color:var(--tx);background:#0b0b0b;border:1px soli
 .del{color:var(--dn);margin-left:16px}
 .ai{display:block;width:100%;text-align:center;border:1px solid var(--tx);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:600}
 #sum{white-space:pre-wrap;font-size:14px;margin-bottom:16px}
-#chart{height:480px;background:#000}#chart .tradingview-widget-container__widget{height:100%}
+#chart{height:480px;background:#000;overflow:hidden;position:relative;margin-bottom:8px}#chart .tradingview-widget-container__widget{height:100%}
 footer{color:var(--mu);font-size:12px;padding-top:18px}
 </style>
 </head>
@@ -66,7 +66,7 @@ footer{color:var(--mu);font-size:12px;padding-top:18px}
   </section>
   <section><h2>Technische analyse: links verkopen, midden neutraal, rechts kopen</h2><div id="meter"></div></section>
   <section><h2>Recent nieuws</h2><button id="ai" class="ai">Vat het nieuws samen met AI</button><div id="sum"></div><div id="news"></div></section>
-  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 3.</footer>
+  <footer>Alleen ter informatie, geen financieel advies. Koersen: Binance en Yahoo Finance. Grafiek, meter en nieuws: TradingView. Versie 4.</footer>
 </div>
 
 <div id="set" hidden>
@@ -145,11 +145,19 @@ function tv(el,name,cfg){
 }
 function widgets(){
   const a=get(cur);
-  tv('chart','advanced-chart',{autosize:true,symbol:a.tc,interval:'60',timezone:'Europe/Brussels',theme:'dark',style:'2',locale:'nl_NL',backgroundColor:'#000000',gridColor:'rgba(255,255,255,0.06)',allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:false,hide_legend:false,hide_volume:true,save_image:false,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'});
+  tv('chart','advanced-chart',{autosize:false,width:'100%',height:480,symbol:a.tc,interval:'60',timezone:'Europe/Brussels',theme:'dark',style:'2',locale:'nl_NL',backgroundColor:'#000000',gridColor:'rgba(255,255,255,0.06)',allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:false,hide_legend:false,hide_volume:true,save_image:false,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'});
   tv('meter','technical-analysis',{interval:'1D',width:'100%',height:420,isTransparent:false,backgroundColor:'#000000',symbol:a.ts,showIntervalTabs:true,displayMode:'single',locale:'nl_NL',colorTheme:'dark'});
   tv('news','timeline',{feedMode:'symbol',symbol:a.ts,isTransparent:false,backgroundColor:'#000000',displayMode:'regular',width:'100%',height:480,colorTheme:'dark',locale:'nl_NL'});
   setTimeout(()=>{$('hint').style.display=document.querySelector('#chart iframe')?'none':'block'},8000);
   summarize(false);
+}
+async function headlines(a){
+  const Q={BTC:'bitcoin price',SOL:'solana crypto',NVDA:'nvidia NVDA stock'};
+  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(Q[a.id]+' when:1d')+'&hl=en-US&gl=US&ceid=US:en';
+  const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
+  const d=await r.json();
+  if(d.status!=='ok'||!d.items||!d.items.length)throw new Error('geen nieuwskoppen gevonden');
+  return d.items.slice(0,15).map(i=>'- '+i.title).join('\n');
 }
 async function summarize(force){
   const a=get(cur),box=$('sum');
@@ -157,10 +165,12 @@ async function summarize(force){
   const ck='sum_'+a.id;let c=null;
   try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
   if(!force&&c&&Date.now()-c.t<1800000){box.textContent=c.x;return}
-  box.textContent='AI zoekt en vat het nieuws samen…';
-  const prompt=`Zoek het nieuws van de laatste 24 uur over ${a.n} (${a.id}). Schrijf in het Nederlands maximaal 5 korte punten met wat ik meteen moet weten en wat de koers kan beïnvloeden. Sluit af met één regel: het sentiment is positief, negatief of neutraal. Gebruik geen sterretjes of opmaak. Geen persoonlijk financieel advies.`;
+  box.textContent='Nieuws ophalen en samenvatten…';
   try{
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}]})});
+    let h;
+    try{h=await headlines(a)}catch(e){throw new Error('nieuws ophalen mislukt ('+e.message+')')}
+    const prompt=`Hieronder staan koppen van nieuwsberichten van de laatste 24 uur over ${a.n} (${a.id}). Vat in het Nederlands samen wat ik meteen moet weten: maximaal 5 korte punten, en wat de koers kan beïnvloeden. Gebruik alleen deze koppen en verzin niets. Sluit af met één regel: het sentiment is positief, negatief of neutraal. Gebruik geen sterretjes of opmaak. Geen persoonlijk financieel advies.\n\nKoppen:\n${h}`;
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
     const d=await r.json();
     if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
     const x=d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
